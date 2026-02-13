@@ -1,0 +1,14 @@
+{
+  "name": "gateway-api-monorepo",
+  "private": true,
+  "workspaces": [
+    "gateway",
+    "api"
+  ],
+  "scripts": {
+    "lint": "npm run lint -w gateway && npm run lint -w api",
+    "dev": "docker compose up --build",
+    "down": "docker compose down -v",
+    "test": "echo \"no tests\""
+  }
+}

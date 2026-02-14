@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { config } from "../config.js";
+import { UnauthorizedError } from "../http/errors.js";
 
 export function signToken(payload) {
   const options = { expiresIn: config.jwt.expiresIn };
@@ -7,5 +8,9 @@ export function signToken(payload) {
 }
 
 export function verifyToken(token) {
-  return jwt.verify(token, config.jwt.secret);
+  try {
+    return jwt.verify(token, config.jwt.secret);
+  } catch (e) {
+    throw new UnauthorizedError("Invalid or expired token");
+  }
 }

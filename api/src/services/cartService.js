@@ -1,5 +1,5 @@
 import { db } from "../db/knex.js";
-import { NotFoundError } from "../http/errors.js";
+import { ProductNotFoundError } from "../http/errors.js";
 
 export class CartServiceImpl{
   constructor(cart, products) {
@@ -27,7 +27,7 @@ export class CartServiceImpl{
 
   async addItem(userId, input){
     const product = await this.products.getById(db, input.productId);
-    if (!product) throw new NotFoundError("Product not found");
+    if (!product) throw new ProductNotFoundError();
     await this.cart.addItem(db, { user_id: userId, product_id: input.productId, quantity: input.quantity });
   }
 

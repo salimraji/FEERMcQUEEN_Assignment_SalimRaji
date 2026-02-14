@@ -1,4 +1,6 @@
 
+import { ProductNotFoundError } from "../http/errors.js";
+
 export class CatalogController {
   constructor(catalog) {
     this.catalog = catalog;
@@ -14,6 +16,9 @@ export class CatalogController {
   getProduct = async (req, res) => {
     const id = Number((req.params).id);
     const out = await this.catalog.getProduct(id);
+    if (!out) {
+      throw new ProductNotFoundError();
+    }
     res.json(out);
   };
 

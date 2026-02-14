@@ -1,5 +1,5 @@
 import { db } from "../db/knex.js";
-import { ConflictError, NotFoundError } from "../http/errors.js";
+import { EmptyCartError, OrderNotFoundError } from "../http/errors.js";
 
 export class OrderServiceImpl {
   constructor(uow, cartRepo, productRepo, orderRepo) {
@@ -12,7 +12,7 @@ export class OrderServiceImpl {
   async checkout(userId) {
     return this.uow.withTransaction(async (trx) => {
       const cartItems = await this.cartRepo.listItems(trx, userId);
-      if (cartItems.length === 0) throw new ConflictError("Cart is empty");
+      if (cartItems.length === 0) throw new EmptyCartError();
 
       const items = cartItems.map((ci) => ({
         product_id: ci.product_id,
@@ -78,7 +78,7 @@ export class OrderServiceImpl {
 
   async orderDetails(userId, orderId) {
     const order = await this.orderRepo.getById(db, { userId, orderId });
-    if (!order) throw new NotFoundError("Order not found");
+    if (!order) throw new OrderNotFoundError();
     const items = await this.orderRepo.getItems(db, orderId);
     return {
       id: order.id,
@@ -99,7 +99,7 @@ export class OrderServiceImpl {
   async pay(userId, orderId) {
     return this.uow.withTransaction(async (trx) => {
       const order = await this.orderRepo.getById(trx, { userId, orderId });
-      if (!order) throw new NotFoundError("Order not found");
+      if (!order) throw new OrderNotFoundError();
 
       if (order.status === "paid") {
         const items = await this.orderRepo.getItems(trx, orderId);

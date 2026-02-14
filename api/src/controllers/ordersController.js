@@ -1,5 +1,6 @@
 
 import { getContext } from "../http/context.js";
+import { OrderNotFoundError } from "../http/errors.js";
 
 export class OrdersController {
   constructor(orders) {
@@ -24,6 +25,9 @@ export class OrdersController {
     const ctx = getContext(req);
     const id = Number((req.params).id);
     const out = await this.orders.orderDetails(ctx.user.id, id);
+    if (!out) {
+      throw new OrderNotFoundError();
+    }
     res.json(out);
   };
 
@@ -31,6 +35,9 @@ export class OrdersController {
     const ctx = getContext(req);
     const id = Number((req.params).id);
     const out = await this.orders.pay(ctx.user.id, id);
+    if (!out) { // Assuming 'pay' returns null/undefined if order not found or payment failed due to missing order
+      throw new OrderNotFoundError();
+    }
     res.json(out);
   };
 }

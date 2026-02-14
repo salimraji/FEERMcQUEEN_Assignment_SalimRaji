@@ -29,6 +29,10 @@ export class ProductRepositoryKnex {
   }
 
   async create(db, input) {
+    const existing = await db(this.table).where({ name: input.name }).first();
+    if (existing) {
+      throw new ConflictError("Product with this name already exists");
+    }
     const now = db.fn.now();
     const [id] = await db(this.table).insert({ ...input, created_at: now, updated_at: now });
     const row = await db(this.table).where({ id: Number(id) }).first();

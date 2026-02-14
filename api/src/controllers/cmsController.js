@@ -1,4 +1,6 @@
 
+import { PageNotFoundError, PostNotFoundError } from "../http/errors.js";
+
 export class CmsController {
   constructor(cms) {
     this.cms = cms;
@@ -7,6 +9,9 @@ export class CmsController {
   getPage = async (req, res) => {
     const alias = String((req.params).alias);
     const out = await this.cms.getPage(alias);
+    if (!out) {
+      throw new PageNotFoundError();
+    }
     res.json(out);
   };
 
@@ -20,6 +25,9 @@ export class CmsController {
   getPost = async (req, res) => {
     const alias = String((req.params).alias);
     const out = await this.cms.getPost(alias);
+    if (!out) {
+      throw new PostNotFoundError();
+    }
     res.json(out);
   };
 }

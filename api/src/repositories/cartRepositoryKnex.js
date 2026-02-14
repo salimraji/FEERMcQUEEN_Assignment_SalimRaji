@@ -1,4 +1,4 @@
-import { NotFoundError } from "../http/errors.js";
+import { CartItemNotFoundError } from "../http/errors.js";
 
 export class CartRepositoryKnex{
   table = "cart_items";
@@ -37,12 +37,12 @@ export class CartRepositoryKnex{
 
   async updateItem(db, id, userId, patch){
     const updated = await (db)(this.table).where({ id, user_id: userId }).update(patch);
-    if (!updated) throw new NotFoundError("Cart item not found");
+    if (!updated) throw new CartItemNotFoundError();
   }
 
   async deleteItem(db, id, userId){
     const deleted = await (db)(this.table).where({ id, user_id: userId }).del();
-    if (!deleted) throw new NotFoundError("Cart item not found");
+    if (!deleted) throw new CartItemNotFoundError();
   }
 
   async clearCart(db, userId){

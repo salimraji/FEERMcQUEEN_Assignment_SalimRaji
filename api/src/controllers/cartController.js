@@ -1,6 +1,5 @@
 
 import { getContext } from "../http/context.js";
-import { CartItemNotFoundError, ProductNotFoundError } from "../http/errors.js";
 
 export class CartController {
   constructor(cart) {
